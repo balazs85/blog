@@ -2,6 +2,7 @@ package com.example.blog.user;
 
 import com.example.blog.user.dto.UserRequest;
 import com.example.blog.user.dto.UserResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -30,6 +31,7 @@ public class UserController {
     }
 
     @PostMapping
+    @ApiResponse(responseCode = "201", description = "User created")
     public ResponseEntity<UserResponse> createUser(@Valid @RequestBody UserRequest input) {
         UserResponse created = userService.createUser(input);
 
