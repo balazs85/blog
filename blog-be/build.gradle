@@ -2,6 +2,7 @@ plugins {
     id 'java'
     id 'org.springframework.boot' version '4.2.0'
     id 'io.spring.dependency-management' version '1.1.7'
+    id 'org.springdoc.openapi-gradle-plugin' version '2.1.0'
 }
 
 group = 'com.example'
@@ -17,6 +18,9 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
     implementation 'org.springframework.boot:spring-boot-starter-validation'
     implementation 'org.springframework.boot:spring-boot-h2console'
+
+    // OpenAPI spec + Swagger UI
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.1'
 
     runtimeOnly 'com.h2database:h2'
 
@@ -45,4 +49,11 @@ dependencies {
 
 tasks.named('test') {
     useJUnitPlatform()
+}
+
+// ./gradlew :blog-be:generateOpenApiDocs -> blog-be/openapi/openapi.json
+openApi {
+    apiDocsUrl = 'http://localhost:8070/v3/api-docs'
+    outputDir = layout.projectDirectory.dir('openapi')
+    outputFileName = 'openapi.json'
 }
