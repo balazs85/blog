@@ -31,6 +31,18 @@ kezdeti adatokkal.
 
 Példa kérések: [blog-be/etc/bruno/Blog](blog-be/etc/bruno/Blog) (Bruno collection).
 
+### CORS
+
+A frontend másik origin-ről hívja a backendet, ezért a backend CORS-t engedélyez az `/api/**` útvonalakra
+([CorsConfig](blog-be/src/main/java/com/example/blog/common/config/CorsConfig.java)).
+
+| Property | Környezeti változó | Alapérték | Jelentés |
+|----------|--------------------|-----------|----------|
+| `app.cors.allowed-origins` | `APP_CORS_ALLOWED_ORIGINS` | `http://localhost:4200` | Engedélyezett origin-ek, vesszővel elválasztva |
+| `app.cors.enabled` | `APP_CORS_ENABLED` | `true` | `false`-ra állítva kikapcsolja (pl. ha API gateway kezeli a CORS-t) |
+
+Élesben az `APP_CORS_ALLOWED_ORIGINS` értékét a frontend tényleges címére kell állítani.
+
 ## Frontend indítása
 
 ```bash
@@ -40,6 +52,26 @@ npm start
 ```
 
 Az alkalmazás ezen a címen érhető el: <http://localhost:4200/>. Fájlmódosításkor automatikusan újratölt.
+
+## OpenAPI és generált API kliens
+
+A backend a springdoc segítségével publikálja az API leírását:
+
+- Swagger UI: <http://localhost:8070/swagger-ui.html>
+- Spec (futó appból): <http://localhost:8070/v3/api-docs>
+
+A spec fájlba mentett, **bekommitolt** változata: [blog-be/openapi/openapi.json](blog-be/openapi/openapi.json).
+A frontend ebből generálja a modelleket és az Angular HTTP szolgáltatásokat
+([ng-openapi-gen](https://github.com/cyclosproject/ng-openapi-gen)) a `blog-fe/src/app/api` mappába.
+
+Ha megváltozik a backend API (controller, DTO), az alábbi két lépést kell futtatni, és a változásokat commitolni:
+
+```bash
+./gradlew :blog-be:generateOpenApiDocs   # blog-be/openapi/openapi.json újragenerálása (elindítja az appot)
+cd blog-fe && npm run generate:api       # blog-fe/src/app/api újragenerálása
+```
+
+A generált fájlokat ne szerkeszd kézzel. A PR pipeline ellenőrzi, hogy naprakészek-e.
 
 ## Build és tesztek
 
@@ -55,5 +87,5 @@ npm test
 
 ## CI
 
-- [`.github/workflows/pr.yml`](.github/workflows/pr.yml): minden pull requestnél lefuttatja a backend buildet és teszteket.
+- [`.github/workflows/pr.yml`](.github/workflows/pr.yml): minden pull requestnél lefuttatja a backend és a frontend buildet és teszteket, és ellenőrzi, hogy az OpenAPI spec és a generált kliens naprakész-e.
 - [`.github/dependabot.yml`](.github/dependabot.yml): heti függőségfrissítések (Gradle, npm), havi GitHub Actions frissítések.
